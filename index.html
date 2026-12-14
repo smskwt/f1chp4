@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Significant Figures: Demon Slayer & Haikyuu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Checkerboard pattern for Demon Slayer haori & finish line */
+        .tanjiro-checkers {
+            background-color: #10b981;
+            background-image:
+                linear-gradient(45deg, #0f172a 25%, transparent 25%),
+                linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0f172a 75%),
+                linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        }
+
+        .finish-line-checkers {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(45deg, #0f172a 25%, transparent 25%),
+                linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0f172a 75%),
+                linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+            background-size: 14px 14px;
+            background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+        }
+
+        /* Running bounce animation */
+        @keyframes sprintBounce {
+            0%, 100% { transform: translateY(0px) rotate(4deg) scaleX(1.03); }
+            25% { transform: translateY(-9px) rotate(8deg) scaleX(0.97); }
+            50% { transform: translateY(0px) rotate(3deg) scaleX(1.03); }
+            75% { transform: translateY(-7px) rotate(7deg) scaleX(0.98); }
+        }
+
+        .is-running {
+            animation: sprintBounce 0.24s infinite ease-in-out;
+        }
+
+        /* Animated running legs */
+        @keyframes legSwingFront {
+            0%, 100% { transform: rotate(-32deg); }
+            50% { transform: rotate(36deg); }
+        }
+        @keyframes legSwingBack {
+            0%, 100% { transform: rotate(36deg); }
+            50% { transform: rotate(-32deg); }
+        }
+        .is-running .leg-front {
+            transform-origin: 30px 54px;
+            animation: legSwingFront 0.24s infinite ease-in-out;
+        }
+        .is-running .leg-back {
+            transform-origin: 30px 54px;
+            animation: legSwingBack 0.24s infinite ease-in-out;
+        }
+
+        /* Water & Pink Flame Aura Trails */
+        @keyframes auraStream {
+            0% { opacity: 0.95; transform: translateX(0) scaleX(1); }
+            100% { opacity: 0; transform: translateX(-45px) scaleX(0.4); }
+        }
+        .water-trail {
+            animation: auraStream 0.35s infinite ease-out;
+        }
+
+        /* Anime Speed Lines */
+        @keyframes speedLineMove {
+            0% { transform: translateX(100%); opacity: 0; }
+            30% { opacity: 0.7; }
+            100% { transform: translateX(-100%); opacity: 0; }
+        }
+        .speed-line {
+            animation: speedLineMove 0.45s infinite linear;
+        }
+
+        /* Pop-in animation */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .digit-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-200">
+
+    <!-- Top Header & Two Page Buttons -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl tanjiro-checkers border-2 border-slate-900 shadow-sm flex items-center justify-center">
+                    <span class="bg-white/95 text-slate-900 font-display font-bold text-sm px-1.5 py-0.5 rounded">SF</span>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-xl sm:text-2xl text-slate-900 leading-tight">
+                        Significant Figures
+                    </h1>
+                    <p class="text-xs sm:text-sm font-bold text-slate-500">Form 1 Math</p>
+                </div>
+            </div>
+
+            <!-- Two Page Navigation Buttons + Restart -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                    <button id="tab-race" onclick="switchPage('race')" class="px-4 py-2 rounded-xl text-base font-extrabold bg-slate-900 text-white shadow-sm transition-all cursor-pointer">
+                        🏃 1. Race
+                    </button>
+                    <button id="tab-jump" onclick="switchPage('jump')" class="px-4 py-2 rounded-xl text-base font-extrabold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        🏐 2. Jump
+                    </button>
+                </div>
+
+                <button onclick="resetCurrentPage()" class="px-4 py-2.5 rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-900 font-display font-extrabold text-base transition-all cursor-pointer flex items-center gap-1.5 shadow-sm">
+                    <span>↺</span> <span>Restart</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- PAGE 1: TANJIRO VS NEZUKO RACE (0.000070 vs 0.000071)     -->
+        <!-- ========================================================= -->
+        <section id="page-race" class="space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+                <!-- Stopwatch Header Bar -->
+                <div class="bg-slate-900 text-white p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span class="text-sm sm:text-base font-extrabold uppercase tracking-widest text-emerald-400">
+                            ⏱️ Stopwatch
+                        </span>
+                        <span id="precision-badge" class="text-sm sm:text-base font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3.5 py-1 rounded-full">
+                            4 d.p.
+                        </span>
+                    </div>
+
+                    <!-- Dual Stopwatches -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Tanjiro Timer -->
+                        <div class="bg-slate-800/90 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-12 rounded-full bg-emerald-500"></div>
+                                <div>
+                                    <div class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Tanjiro</div>
+                                    <div id="tanjiro-time-display" class="font-mono-code text-4xl sm:text-5xl font-extrabold text-white tracking-tight mt-0.5">
+                                        0.0000 <span class="text-lg text-slate-400 font-normal">s</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span id="tanjiro-winner-tag" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm uppercase">1st!</span>
+                        </div>
+
+                        <!-- Nezuko Timer -->
+                        <div class="bg-slate-800/90 border border-pink-500/40 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-12 rounded-full bg-pink-500"></div>
+                                <div>
+                                    <div class="text-sm font-extrabold uppercase tracking-wider text-pink-400">Nezuko</div>
+                                    <div id="nezuko-time-display" class="font-mono-code text-4xl sm:text-5xl font-extrabold text-white tracking-tight mt-0.5">
+                                        0.0000 <span class="text-lg text-slate-400 font-normal">s</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span id="nezuko-runnerup-tag" class="hidden px-3 py-1.5 rounded-xl bg-pink-500/20 text-pink-300 border border-pink-500/40 font-extrabold text-sm uppercase">2nd</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animated Race Track Canvas -->
+                <div class="relative bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-900 p-4 sm:p-6 select-none overflow-hidden">
+                    <!-- Glowing Moon & Wisteria Night Sky -->
+                    <div class="absolute top-3 right-24 w-16 h-16 rounded-full bg-amber-100/90 shadow-[0_0_35px_rgba(254,243,199,0.75)] pointer-events-none"></div>
+                    <!-- Wisteria Blossoms Hanging Top -->
+                    <svg class="absolute top-0 left-0 w-full h-16 opacity-80 pointer-events-none" viewBox="0 0 800 60" preserveAspectRatio="none">
+                        <path d="M0,0 Q60,35 120,0 Q190,45 260,0 Q330,30 400,0 Q480,45 560,0 Q640,35 720,0 L800,0 Z" fill="#a855f7" opacity="0.45"/>
+                        <circle cx="80" cy="22" r="5" fill="#e879f9"/>
+                        <circle cx="92" cy="28" r="4" fill="#c084fc"/>
+                        <circle cx="210" cy="26" r="6" fill="#e879f9"/>
+                        <circle cx="340" cy="18" r="5" fill="#d8b4fe"/>
+                        <circle cx="510" cy="28" r="6" fill="#e879f9"/>
+                        <circle cx="670" cy="22" r="5" fill="#c084fc"/>
+                    </svg>
+                    <!-- Distant Mountain Silhouettes -->
+                    <svg class="absolute bottom-0 left-0 w-full h-40 opacity-40 pointer-events-none" viewBox="0 0 800 120" preserveAspectRatio="none">
+                        <polygon points="0,120 130,28 280,120" fill="#1e1b4b"/>
+                        <polygon points="190,120 360,12 530,120" fill="#0f172a"/>
+                        <polygon points="450,120 640,30 800,120" fill="#1e1b4b"/>
+                    </svg>
+
+                    <!-- Anime Speed Lines Overlay (Visible while racing) -->
+                    <div id="race-speed-lines" class="hidden absolute inset-0 pointer-events-none z-10 overflow-hidden">
+                        <div class="speed-line absolute top-[18%] left-0 w-48 h-0.5 bg-gradient-to-r from-transparent via-cyan-300/70 to-transparent" style="animation-delay: 0s;"></div>
+                        <div class="speed-line absolute top-[35%] left-1/4 w-64 h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent" style="animation-delay: 0.12s;"></div>
+                        <div class="speed-line absolute top-[62%] left-10 w-56 h-0.5 bg-gradient-to-r from-transparent via-pink-300/70 to-transparent" style="animation-delay: 0.05s;"></div>
+                        <div class="speed-line absolute top-[82%] left-1/3 w-72 h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent" style="animation-delay: 0.2s;"></div>
+                    </div>
+
+                    <!-- Track Surface -->
+                    <div class="relative z-10 space-y-5 my-3">
+                        <!-- Finish Line Banner -->
+                        <div class="absolute top-0 bottom-0 right-10 sm:right-16 w-4 finish-line-checkers border-x-2 border-amber-300 z-10 shadow-[0_0_20px_rgba(251,191,36,0.7)] flex flex-col justify-between items-center">
+                            <span class="-mt-6 bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded uppercase tracking-wider shadow">FINISH</span>
+                        </div>
+
+                        <!-- Lane 1: Tanjiro -->
+                        <div class="relative h-28 bg-slate-800/75 backdrop-blur-sm border-y-2 border-cyan-400/50 rounded-2xl flex items-center px-3 shadow-inner">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300/60 ml-1">Lane 1</span>
+                            <!-- Tanjiro Character Sprite -->
+                            <div id="tanjiro-racer" class="absolute left-[4%] flex items-center z-20" style="left: 4%;">
+                                <!-- Water Breathing Wave Trail -->
+                                <div id="tanjiro-dust" class="hidden water-trail -mr-4 flex items-center">
+                                    <svg class="w-20 h-14 drop-shadow-[0_0_8px_rgba(34,211,238,0.9)]" viewBox="0 0 80 50">
+                                        <path d="M75,35 Q55,10 35,30 T0,22" stroke="#22d3ee" stroke-width="5" fill="none" stroke-linecap="round"/>
+                                        <path d="M70,42 Q48,24 28,38 T5,34" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                        <circle cx="20" cy="18" r="2.5" fill="#a5f3fc"/>
+                                        <circle cx="42" cy="14" r="2" fill="#ffffff"/>
+                                    </svg>
+                                </div>
+                                <div id="tanjiro-sprite" class="relative flex flex-col items-center">
+                                    <svg class="w-18 h-18 sm:w-22 sm:h-22 drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]" viewBox="0 0 64 68">
+                                        <!-- Running Legs -->
+                                        <rect class="leg-back" x="26" y="52" width="5" height="12" rx="2.5" fill="#1e293b"/>
+                                        <rect class="leg-front" x="33" y="52" width="5" height="12" rx="2.5" fill="#0f172a"/>
+                                        <!-- Flowing Haori & Sword -->
+                                        <line x1="12" y1="46" x2="48" y2="52" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+                                        <rect x="20" y="42" width="24" height="14" rx="4" fill="#10b981"/>
+                                        <rect x="20" y="42" width="6" height="6" fill="#0f172a"/>
+                                        <rect x="32" y="42" width="6" height="6" fill="#0f172a"/>
+                                        <rect x="26" y="48" width="6" height="6" fill="#0f172a"/>
+                                        <rect x="38" y="48" width="6" height="6" fill="#0f172a"/>
+                                        <!-- Hair & Head -->
+                                        <path d="M15 25 C15 10, 49 10, 49 25 L51 31 L44 27 L40 32 L34 26 L28 32 L22 27 L14 31 Z" fill="#1e1b18"/>
+                                        <path d="M19 21 C19 13, 45 13, 45 21 L43 25 L36 22 L32 25 L26 22 L21 25 Z" fill="#7f1d1d"/>
+                                        <circle cx="32" cy="30" r="12.5" fill="#fde6d8"/>
+                                        <!-- Demon Slayer Mark -->
+                                        <path d="M21 20 L25 23 L22 25 L26 27" stroke="#991b1b" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                        <!-- Determined Eyes -->
+                                        <circle cx="28" cy="30" r="2.3" fill="#450a0a"/>
+                                        <circle cx="38" cy="30" r="2.3" fill="#450a0a"/>
+                                        <circle cx="28.7" cy="29.3" r="0.8" fill="#ffffff"/>
+                                        <circle cx="38.7" cy="29.3" r="0.8" fill="#ffffff"/>
+                                        <path d="M29 36 Q33 39 37 36" stroke="#7f1d1d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                                        <!-- Hanafuda Earring -->
+                                        <rect x="14" y="32" width="3.5" height="7" rx="1" fill="#ffffff" stroke="#0f172a" stroke-width="0.8"/>
+                                        <circle cx="15.75" cy="34.5" r="1" fill="#ef4444"/>
+                                    </svg>
+                                    <span class="bg-emerald-500 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded-full -mt-1 shadow">Tanjiro</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lane 2: Nezuko -->
+                        <div class="relative h-28 bg-slate-800/75 backdrop-blur-sm border-y-2 border-pink-400/50 rounded-2xl flex items-center px-3 shadow-inner">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-pink-300/60 ml-1">Lane 2</span>
+                            <!-- Nezuko Character Sprite -->
+                            <div id="nezuko-racer" class="absolute left-[4%] flex items-center z-20" style="left: 4%;">
+                                <!-- Pink Demon Blood Art Trail -->
+                                <div id="nezuko-dust" class="hidden water-trail -mr-4 flex items-center">
+                                    <svg class="w-20 h-14 drop-shadow-[0_0_8px_rgba(244,114,182,0.9)]" viewBox="0 0 80 50">
+                                        <path d="M75,32 Q52,14 32,32 T0,25" stroke="#f472b6" stroke-width="5" fill="none" stroke-linecap="round"/>
+                                        <path d="M68,40 Q46,26 26,38 T6,32" stroke="#fbcfe8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                        <circle cx="24" cy="18" r="2.5" fill="#f9a8d4"/>
+                                        <circle cx="46" cy="16" r="2" fill="#ffffff"/>
+                                    </svg>
+                                </div>
+                                <div id="nezuko-sprite" class="relative flex flex-col items-center">
+                                    <svg class="w-18 h-18 sm:w-22 sm:h-22 drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]" viewBox="0 0 64 68">
+                                        <!-- Running Legs -->
+                                        <rect class="leg-back" x="26" y="52" width="4.5" height="12" rx="2.2" fill="#fde6d8"/>
+                                        <rect class="leg-front" x="33" y="52" width="4.5" height="12" rx="2.2" fill="#fbcfe8"/>
+                                        <!-- Long Flowing Hair -->
+                                        <path d="M14 23 C13 10, 51 10, 50 23 L53 53 L44 50 L20 50 L11 53 Z" fill="#18181b"/>
+                                        <path d="M13 48 L20 48 L18 54 L12 53 Z" fill="#ea580c"/>
+                                        <path d="M44 48 L51 48 L52 53 L46 54 Z" fill="#ea580c"/>
+                                        <!-- Kimono -->
+                                        <rect x="21" y="42" width="22" height="14" rx="4" fill="#f472b6"/>
+                                        <rect x="21" y="47" width="22" height="4" fill="#dc2626"/>
+                                        <!-- Pink Ribbon & Head -->
+                                        <polygon points="42,14 49,11 46,18" fill="#f472b6"/>
+                                        <circle cx="32" cy="29" r="12.5" fill="#fde6d8"/>
+                                        <circle cx="28" cy="28" r="2.4" fill="#db2777"/>
+                                        <circle cx="38" cy="28" r="2.4" fill="#db2777"/>
+                                        <circle cx="28.7" cy="27.3" r="0.8" fill="#ffffff"/>
+                                        <circle cx="38.7" cy="27.3" r="0.8" fill="#ffffff"/>
+                                        <!-- Bamboo Muzzle -->
+                                        <rect x="25" y="34" width="14" height="4.5" rx="2" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+                                        <line x1="29" y1="34" x2="29" y2="38.5" stroke="#14532d" stroke-width="1"/>
+                                        <line x1="35" y1="34" x2="35" y2="38.5" stroke="#14532d" stroke-width="1"/>
+                                        <path d="M22 34 L25 36 M42 34 L39 36" stroke="#ef4444" stroke-width="1.5"/>
+                                    </svg>
+                                    <span class="bg-pink-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full -mt-1 shadow">Nezuko</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control & Question Footer -->
+                <div class="p-5 sm:p-6 bg-slate-50 border-t border-slate-200">
+                    <!-- Pre-Race Action -->
+                    <div id="stage-1-pre-race" class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">
+                            Who wins?
+                        </h2>
+                        <button id="start-race-btn" onclick="startRace()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-display font-extrabold text-xl sm:text-2xl shadow-lg shadow-emerald-600/25 transition-all cursor-pointer flex items-center justify-center gap-3">
+                            <span>▶</span> <span id="race-btn-text">Start Race</span>
+                        </button>
+                    </div>
+
+                    <!-- Post-Race Question -->
+                    <div id="stage-1-question" class="hidden space-y-4 digit-pop">
+                        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 sm:p-6">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div>
+                                    <span class="inline-block px-3 py-1 rounded-lg bg-amber-200 text-amber-900 text-sm font-black uppercase tracking-wider mb-2">
+                                        Class Question
+                                    </span>
+                                    <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                                        Both show <span class="font-mono-code bg-white px-2.5 py-0.5 rounded-lg border border-amber-300 text-amber-700">0.0000 s</span>! Useful?
+                                    </h3>
+                                </div>
+
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <button onclick="answerStage1(true)" class="flex-1 sm:flex-none px-7 py-4 rounded-2xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-900 font-display font-extrabold text-xl transition-all cursor-pointer">
+                                        👍 Yes
+                                    </button>
+                                    <button onclick="answerStage1(false)" class="flex-1 sm:flex-none px-7 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display font-extrabold text-xl shadow-md transition-all cursor-pointer">
+                                        ❌ No
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Teacher/Student Feedback Box -->
+                            <div id="stage-1-feedback" class="hidden mt-5 pt-5 border-t border-amber-200/80">
+                                <div id="stage-1-feedback-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 2: HINATA & KAGEYAMA VOLLEYBALL JUMP (2.00m vs 2.01m) -->
+        <!-- ========================================================= -->
+        <section id="page-jump" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+                <!-- Jump Meter Header Bar -->
+                <div class="bg-slate-900 text-white p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span class="text-sm sm:text-base font-extrabold uppercase tracking-widest text-orange-400">
+                            🏐 Jump Height Meter
+                        </span>
+                        <span class="text-sm sm:text-base font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3.5 py-1 rounded-full">
+                            2 d.p. (meters)
+                        </span>
+                    </div>
+
+                    <!-- Dual Height Displays -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Hinata Shoyo Display -->
+                        <div class="bg-slate-800/90 border border-orange-500/40 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-12 rounded-full bg-orange-500"></div>
+                                <div>
+                                    <div class="text-sm font-extrabold uppercase tracking-wider text-orange-400">Hinata Shoyo</div>
+                                    <div id="hinata-height-display" class="font-mono-code text-4xl sm:text-5xl font-extrabold text-white tracking-tight mt-0.5">
+                                        --
+                                    </div>
+                                </div>
+                            </div>
+                            <span id="hinata-sf-tag" class="hidden px-3 py-1.5 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/40 font-extrabold text-sm">3 s.f.</span>
+                        </div>
+
+                        <!-- Kageyama Tobio Display -->
+                        <div class="bg-slate-800/90 border border-sky-500/40 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-12 rounded-full bg-sky-400"></div>
+                                <div>
+                                    <div class="text-sm font-extrabold uppercase tracking-wider text-sky-400">Kageyama Tobio</div>
+                                    <div id="kageyama-height-display" class="font-mono-code text-4xl sm:text-5xl font-extrabold text-white tracking-tight mt-0.5">
+                                        --
+                                    </div>
+                                </div>
+                            </div>
+                            <span id="kageyama-winner-tag" class="hidden px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm uppercase">Higher! (3 s.f.)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vertical Jump Gym Arena -->
+                <div class="relative h-80 sm:h-96 bg-gradient-to-b from-slate-100 via-amber-50/40 to-amber-200/80 p-4 sm:p-6 select-none overflow-hidden flex justify-around items-end">
+                    <!-- Height Ruler Lines -->
+                    <div class="absolute inset-x-0 bottom-6 border-t-2 border-slate-400 flex justify-between px-4">
+                        <span class="text-xs font-mono font-bold text-slate-500 -mt-5">0.00 m (Floor)</span>
+                    </div>
+                    <div class="absolute inset-x-0 bottom-[42%] border-t border-dashed border-slate-300 flex justify-between px-4">
+                        <span class="text-xs font-mono font-bold text-slate-400 -mt-5">1.00 m</span>
+                    </div>
+                    <div id="hinata-ruler-line" class="hidden absolute inset-x-0 bottom-[74%] border-t-2 border-dashed border-orange-400/70 flex justify-between px-4">
+                        <span class="text-xs sm:text-sm font-mono font-extrabold text-orange-600 -mt-6 bg-white/80 px-2 rounded">2.00 m</span>
+                    </div>
+                    <div id="kageyama-ruler-line" class="hidden absolute inset-x-0 bottom-[78%] border-t-2 border-dashed border-sky-500/80 flex justify-end px-4">
+                        <span class="text-xs sm:text-sm font-mono font-extrabold text-sky-600 -mt-6 bg-white/80 px-2 rounded">2.01 m</span>
+                    </div>
+
+                    <!-- Volleyball Net Center Decoration -->
+                    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 w-2 h-60 bg-slate-700 rounded-t">
+                        <div class="absolute top-2 -left-16 w-34 h-14 border-2 border-slate-800 bg-white/60" style="background-image: linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px); background-size: 8px 8px;"></div>
+                    </div>
+
+                    <!-- Hinata Jumper -->
+                    <div class="relative h-full w-32 flex justify-center">
+                        <div id="hinata-jumper" class="absolute bottom-2 flex flex-col items-center z-20" style="bottom: 8px;">
+                            <!-- Volleyball above Hinata -->
+                            <svg class="w-8 h-8 mb-1 drop-shadow" viewBox="0 0 32 32">
+                                <circle cx="16" cy="16" r="14" fill="#facc15" stroke="#1e3a8a" stroke-width="2"/>
+                                <path d="M5 10 Q16 18 27 10 M8 24 Q16 14 24 24" stroke="#2563eb" stroke-width="2" fill="none"/>
+                            </svg>
+                            <!-- Hinata SVG Sprite -->
+                            <svg class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md" viewBox="0 0 64 64">
+                                <path d="M14 25 C14 10, 50 10, 50 25 L52 31 L45 27 L41 33 L35 26 L29 33 L23 27 L14 31 Z" fill="#ea580c"/>
+                                <circle cx="32" cy="32" r="12.5" fill="#fde6d8"/>
+                                <circle cx="27" cy="31" r="2.3" fill="#431407"/>
+                                <circle cx="37" cy="31" r="2.3" fill="#431407"/>
+                                <circle cx="27.6" cy="30.4" r="0.7" fill="#ffffff"/>
+                                <circle cx="37.6" cy="30.4" r="0.7" fill="#ffffff"/>
+                                <path d="M28 37 Q32 42 36 37" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                <!-- Karasuno Black & Orange Jersey #10 -->
+                                <rect x="20" y="44" width="24" height="16" rx="4" fill="#0f172a"/>
+                                <rect x="20" y="44" width="4" height="16" fill="#f97316"/>
+                                <rect x="40" y="44" width="4" height="16" fill="#f97316"/>
+                                <text x="32" y="55" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold" font-family="sans-serif">10</text>
+                            </svg>
+                            <span class="bg-orange-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full -mt-1 shadow">Hinata</span>
+                        </div>
+                    </div>
+
+                    <!-- Kageyama Jumper -->
+                    <div class="relative h-full w-32 flex justify-center">
+                        <div id="kageyama-jumper" class="absolute bottom-2 flex flex-col items-center z-20" style="bottom: 8px;">
+                            <!-- Volleyball above Kageyama -->
+                            <svg class="w-8 h-8 mb-1 drop-shadow" viewBox="0 0 32 32">
+                                <circle cx="16" cy="16" r="14" fill="#facc15" stroke="#1e3a8a" stroke-width="2"/>
+                                <path d="M5 10 Q16 18 27 10 M8 24 Q16 14 24 24" stroke="#2563eb" stroke-width="2" fill="none"/>
+                            </svg>
+                            <!-- Kageyama SVG Sprite -->
+                            <svg class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md" viewBox="0 0 64 64">
+                                <path d="M16 25 C16 11, 48 11, 48 25 L48 31 L42 27 L37 31 L32 26 L27 31 L22 27 L16 31 Z" fill="#0f172a"/>
+                                <circle cx="32" cy="32" r="12.5" fill="#fde6d8"/>
+                                <path d="M24 28 L29 30 M40 28 L35 30" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+                                <circle cx="27" cy="32" r="2.2" fill="#1e3a8a"/>
+                                <circle cx="37" cy="32" r="2.2" fill="#1e3a8a"/>
+                                <line x1="29" y1="38" x2="35" y2="38" stroke="#7f1d1d" stroke-width="1.8" stroke-linecap="round"/>
+                                <!-- Karasuno Black & Orange Jersey #9 -->
+                                <rect x="20" y="44" width="24" height="16" rx="4" fill="#0f172a"/>
+                                <rect x="20" y="44" width="4" height="16" fill="#f97316"/>
+                                <rect x="40" y="44" width="4" height="16" fill="#f97316"/>
+                                <text x="32" y="55" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold" font-family="sans-serif">9</text>
+                            </svg>
+                            <span class="bg-sky-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full -mt-1 shadow">Kageyama</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control & Two-Button Prompt Footer -->
+                <div class="p-5 sm:p-6 bg-slate-50 border-t border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <h3 class="font-display font-bold text-2xl text-slate-900">
+                            Who jumps higher?
+                        </h3>
+                        <!-- Two Action Buttons -->
+                        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                            <button id="hinata-jump-btn" onclick="jumpHinata()" class="flex-1 sm:flex-none px-7 py-4 rounded-2xl bg-orange-600 hover:bg-orange-500 active:scale-95 text-white font-display font-extrabold text-xl shadow-lg shadow-orange-600/25 transition-all cursor-pointer flex items-center justify-center gap-2">
+                                <span>⬆️</span> <span id="hinata-btn-text">Hinata Jump</span>
+                            </button>
+                            <button id="kageyama-jump-btn" onclick="jumpKageyama()" class="flex-1 sm:flex-none px-7 py-4 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-display font-extrabold text-xl shadow-lg shadow-sky-600/25 transition-all cursor-pointer flex items-center justify-center gap-2">
+                                <span>⬆️</span> <span id="kageyama-btn-text">Kageyama Jump</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Sig Fig Comparison Box (Revealed after both jump) -->
+                    <div id="jump-question-box" class="hidden bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 space-y-4 digit-pop">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="inline-block px-3 py-1 rounded-lg bg-sky-200 text-sky-900 text-sm font-black uppercase tracking-wider mb-2">
+                                    Class Question
+                                </span>
+                                <h4 class="font-display text-2xl font-bold text-slate-900">
+                                    In <span class="font-mono-code bg-white px-2 py-0.5 rounded border border-sky-300 text-orange-600">2.00 m</span>, how many significant figures?
+                                </h4>
+                            </div>
+                            <div class="flex items-center gap-3 w-full sm:w-auto">
+                                <button onclick="answerJumpQuestion(1)" class="flex-1 sm:flex-none px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-100 border-2 border-slate-300 font-display font-extrabold text-xl cursor-pointer">
+                                    1 s.f.
+                                </button>
+                                <button onclick="answerJumpQuestion(3)" class="flex-1 sm:flex-none px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display font-extrabold text-xl cursor-pointer">
+                                    3 s.f.
+                                </button>
+                            </div>
+                        </div>
+                        <div id="jump-feedback" class="hidden rounded-xl p-4 border-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Application State
+        let currentPage = 'race';
+        let hasRaced = false;
+        let isRacing = false;
+        let precisionMode = '4dp'; // '4dp' (0.0000) or '2sf' (--)
+        let timerInterval = null;
+        let hinataJumpInterval = null;
+        let kageyamaJumpInterval = null;
+        let hinataDone = false;
+        let kageyamaDone = false;
+
+        // DOM References
+        const tanjiroRacer = document.getElementById('tanjiro-racer');
+        const nezukoRacer = document.getElementById('nezuko-racer');
+        const tanjiroSprite = document.getElementById('tanjiro-sprite');
+        const nezukoSprite = document.getElementById('nezuko-sprite');
+        const tanjiroDust = document.getElementById('tanjiro-dust');
+        const nezukoDust = document.getElementById('nezuko-dust');
+        const tanjiroDisplay = document.getElementById('tanjiro-time-display');
+        const nezukoDisplay = document.getElementById('nezuko-time-display');
+        const startRaceBtn = document.getElementById('start-race-btn');
+        const raceBtnText = document.getElementById('race-btn-text');
+
+        // Switch between Page 1 (Race) and Page 2 (Volleyball Jump)
+        function switchPage(page) {
+            currentPage = page;
+            const pageRace = document.getElementById('page-race');
+            const pageJump = document.getElementById('page-jump');
+            const tabRace = document.getElementById('tab-race');
+            const tabJump = document.getElementById('tab-jump');
+
+            if (page === 'race') {
+                pageRace.classList.remove('hidden');
+                pageJump.classList.add('hidden');
+                tabRace.className = 'px-4 py-2 rounded-xl text-base font-extrabold bg-slate-900 text-white shadow-sm transition-all cursor-pointer';
+                tabJump.className = 'px-4 py-2 rounded-xl text-base font-extrabold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+            } else {
+                pageRace.classList.add('hidden');
+                pageJump.classList.remove('hidden');
+                tabJump.className = 'px-4 py-2 rounded-xl text-base font-extrabold bg-slate-900 text-white shadow-sm transition-all cursor-pointer';
+                tabRace.className = 'px-4 py-2 rounded-xl text-base font-extrabold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+            }
+        }
+
+        function resetCurrentPage() {
+            if (currentPage === 'race') {
+                resetFullLesson();
+            } else {
+                resetJumpPage();
+            }
+        }
+
+        // Page 1: Start Race Animation with Live Ticking Stopwatches
+        function startRace() {
+            if (isRacing) return;
+            isRacing = true;
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            // Reset positions first
+            tanjiroRacer.style.transition = 'none';
+            nezukoRacer.style.transition = 'none';
+            tanjiroRacer.style.left = '4%';
+            nezukoRacer.style.left = '4%';
+
+            document.getElementById('tanjiro-winner-tag').classList.add('hidden');
+            document.getElementById('nezuko-runnerup-tag').classList.add('hidden');
+
+            // Force reflow
+            void tanjiroRacer.offsetWidth;
+
+            // Start running animations
+            tanjiroSprite.classList.add('is-running');
+            nezukoSprite.classList.add('is-running');
+            tanjiroDust.classList.remove('hidden');
+            nezukoDust.classList.remove('hidden');
+            document.getElementById('race-speed-lines').classList.remove('hidden');
+
+            startRaceBtn.disabled = true;
+            startRaceBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            raceBtnText.textContent = 'Running...';
+
+            // Animate across track
+            tanjiroRacer.style.transition = 'left 2.0s cubic-bezier(0.25, 0.8, 0.35, 1)';
+            nezukoRacer.style.transition = 'left 2.05s cubic-bezier(0.25, 0.8, 0.35, 1)';
+
+            requestAnimationFrame(() => {
+                tanjiroRacer.style.left = 'calc(84% - 48px)';
+                nezukoRacer.style.left = 'calc(82% - 48px)';
+            });
+
+            // Live ticking clock while running
+            const startTime = performance.now();
+            const duration = 2050;
+
+            timerInterval = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                if (precisionMode === '4dp') {
+                    tanjiroDisplay.innerHTML = `0.0000 <span class="text-lg text-slate-400 font-normal">s</span>`;
+                    nezukoDisplay.innerHTML = `0.0000 <span class="text-lg text-slate-400 font-normal">s</span>`;
+                } else {
+                    const tCurrent = (progress * 0.000070).toFixed(6);
+                    const nCurrent = (progress * 0.000071).toFixed(6);
+                    tanjiroDisplay.innerHTML = `${tCurrent} <span class="text-lg text-slate-400 font-normal">s</span>`;
+                    nezukoDisplay.innerHTML = `${nCurrent} <span class="text-lg text-slate-400 font-normal">s</span>`;
+                }
+
+                if (progress >= 1) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }, 30);
+
+            // Finish Race after 2.1s
+            setTimeout(() => {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                tanjiroSprite.classList.remove('is-running');
+                nezukoSprite.classList.remove('is-running');
+                tanjiroDust.classList.add('hidden');
+                nezukoDust.classList.add('hidden');
+                document.getElementById('race-speed-lines').classList.add('hidden');
+
+                isRacing = false;
+                hasRaced = true;
+
+                startRaceBtn.disabled = false;
+                startRaceBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                raceBtnText.textContent = precisionMode === '2sf' ? 'Run Again (2 s.f.)' : 'Run Again';
+
+                if (precisionMode === '2sf') {
+                    tanjiroDisplay.innerHTML = `0.0000<span class="text-emerald-400 underline decoration-4 underline-offset-4">70</span> <span class="text-lg text-slate-400 font-normal">s</span>`;
+                    nezukoDisplay.innerHTML = `0.0000<span class="text-pink-400 underline decoration-4 underline-offset-4">71</span> <span class="text-lg text-slate-400 font-normal">s</span>`;
+                    document.getElementById('tanjiro-winner-tag').classList.remove('hidden');
+                    document.getElementById('nezuko-runnerup-tag').classList.remove('hidden');
+                } else {
+                    document.getElementById('stage-1-pre-race').classList.add('hidden');
+                    document.getElementById('stage-1-question').classList.remove('hidden');
+                }
+            }, 2100);
+        }
+
+        // Handle Stage 1 Discussion Question
+        function answerStage1(thinksUseful) {
+            const feedbackBox = document.getElementById('stage-1-feedback');
+            const feedbackContent = document.getElementById('stage-1-feedback-content');
+            feedbackBox.classList.remove('hidden');
+
+            if (thinksUseful) {
+                feedbackContent.innerHTML = `
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-amber-300">
+                        <p class="text-slate-900 font-extrabold text-xl">
+                            🤔 Both are <span class="font-mono-code text-amber-700">0.0000 s</span>! We can't tell who won!
+                        </p>
+                        <button onclick="switchTo2SigFig()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-lg shadow transition-all cursor-pointer shrink-0">
+                            ⏱️ Change to 2 sig. fig. →
+                        </button>
+                    </div>
+                `;
+            } else {
+                feedbackContent.innerHTML = `
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-emerald-50 p-4 rounded-xl border-2 border-emerald-400">
+                        <p class="text-emerald-950 font-extrabold text-xl">
+                            ✅ Correct! Both show <span class="font-mono-code bg-white px-2 py-0.5 rounded">0.0000 s</span>!
+                        </p>
+                        <button onclick="switchTo2SigFig()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-lg shadow-md transition-all cursor-pointer shrink-0">
+                            ⏱️ Change to 2 sig. fig. →
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Switch to 2 sig. fig. mode and reset runners so teacher can run them again
+        function switchTo2SigFig() {
+            precisionMode = '2sf';
+            const precisionBadge = document.getElementById('precision-badge');
+            precisionBadge.textContent = '2 sig. fig.';
+            precisionBadge.className = 'text-sm sm:text-base font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3.5 py-1 rounded-full';
+
+            tanjiroDisplay.innerHTML = `--`;
+            nezukoDisplay.innerHTML = `--`;
+            document.getElementById('tanjiro-winner-tag').classList.add('hidden');
+            document.getElementById('nezuko-runnerup-tag').classList.add('hidden');
+
+            tanjiroRacer.style.transition = 'none';
+            nezukoRacer.style.transition = 'none';
+            tanjiroRacer.style.left = '4%';
+            nezukoRacer.style.left = '4%';
+
+            document.getElementById('stage-1-question').classList.add('hidden');
+            document.getElementById('stage-1-feedback').classList.add('hidden');
+            document.getElementById('stage-1-pre-race').classList.remove('hidden');
+            raceBtnText.textContent = 'Start Race (2 s.f.)';
+        }
+
+        // Reset Page 1 (Race)
+        function resetFullLesson() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            hasRaced = false;
+            isRacing = false;
+            precisionMode = '4dp';
+
+            tanjiroSprite.classList.remove('is-running');
+            nezukoSprite.classList.remove('is-running');
+            tanjiroDust.classList.add('hidden');
+            nezukoDust.classList.add('hidden');
+            document.getElementById('race-speed-lines').classList.add('hidden');
+
+            tanjiroRacer.style.transition = 'none';
+            nezukoRacer.style.transition = 'none';
+            tanjiroRacer.style.left = '4%';
+            nezukoRacer.style.left = '4%';
+
+            const precisionBadge = document.getElementById('precision-badge');
+            precisionBadge.textContent = '4 d.p.';
+            precisionBadge.className = 'text-sm sm:text-base font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3.5 py-1 rounded-full';
+            tanjiroDisplay.innerHTML = `0.0000 <span class="text-lg text-slate-400 font-normal">s</span>`;
+            nezukoDisplay.innerHTML = `0.0000 <span class="text-lg text-slate-400 font-normal">s</span>`;
+            document.getElementById('tanjiro-winner-tag').classList.add('hidden');
+            document.getElementById('nezuko-runnerup-tag').classList.add('hidden');
+
+            startRaceBtn.disabled = false;
+            startRaceBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            raceBtnText.textContent = 'Start Race';
+
+            document.getElementById('stage-1-pre-race').classList.remove('hidden');
+            document.getElementById('stage-1-question').classList.add('hidden');
+            document.getElementById('stage-1-feedback').classList.add('hidden');
+        }
+
+        // Page 2: Hinata Jump (reveals 2.00 m)
+        function jumpHinata() {
+            if (hinataJumpInterval) clearInterval(hinataJumpInterval);
+            const hinataEl = document.getElementById('hinata-jumper');
+            const hinataDisp = document.getElementById('hinata-height-display');
+            const btn = document.getElementById('hinata-jump-btn');
+            const btnText = document.getElementById('hinata-btn-text');
+
+            document.getElementById('hinata-sf-tag').classList.add('hidden');
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+            btnText.textContent = 'Jumping...';
+
+            const startTime = performance.now();
+            const duration = 1200;
+
+            hinataJumpInterval = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+
+                const hHeight = (ease * 2.00).toFixed(2);
+                hinataEl.style.bottom = `calc(8px + ${ease * 56}%)`;
+                hinataDisp.innerHTML = `${hHeight} <span class="text-lg text-slate-400 font-normal">m</span>`;
+
+                if (progress >= 1) {
+                    clearInterval(hinataJumpInterval);
+                    hinataJumpInterval = null;
+                    hinataDone = true;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                    btnText.textContent = 'Hinata Jump';
+
+                    hinataDisp.innerHTML = `<span class="text-orange-400 underline decoration-4 underline-offset-4">2.00</span> <span class="text-lg text-slate-400 font-normal">m</span>`;
+                    document.getElementById('hinata-ruler-line').classList.remove('hidden');
+                    document.getElementById('hinata-sf-tag').classList.remove('hidden');
+
+                    if (hinataDone && kageyamaDone) {
+                        document.getElementById('jump-question-box').classList.remove('hidden');
+                    }
+                }
+            }, 25);
+        }
+
+        // Page 2: Kageyama Jump (reveals 2.01 m)
+        function jumpKageyama() {
+            if (kageyamaJumpInterval) clearInterval(kageyamaJumpInterval);
+            const kageyamaEl = document.getElementById('kageyama-jumper');
+            const kageyamaDisp = document.getElementById('kageyama-height-display');
+            const btn = document.getElementById('kageyama-jump-btn');
+            const btnText = document.getElementById('kageyama-btn-text');
+
+            document.getElementById('kageyama-winner-tag').classList.add('hidden');
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+            btnText.textContent = 'Jumping...';
+
+            const startTime = performance.now();
+            const duration = 1200;
+
+            kageyamaJumpInterval = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+
+                const kHeight = (ease * 2.01).toFixed(2);
+                kageyamaEl.style.bottom = `calc(8px + ${ease * 60}%)`;
+                kageyamaDisp.innerHTML = `${kHeight} <span class="text-lg text-slate-400 font-normal">m</span>`;
+
+                if (progress >= 1) {
+                    clearInterval(kageyamaJumpInterval);
+                    kageyamaJumpInterval = null;
+                    kageyamaDone = true;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                    btnText.textContent = 'Kageyama Jump';
+
+                    kageyamaDisp.innerHTML = `<span class="text-sky-400 underline decoration-4 underline-offset-4">2.01</span> <span class="text-lg text-slate-400 font-normal">m</span>`;
+                    document.getElementById('kageyama-ruler-line').classList.remove('hidden');
+                    document.getElementById('kageyama-winner-tag').classList.remove('hidden');
+
+                    if (hinataDone && kageyamaDone) {
+                        document.getElementById('jump-question-box').classList.remove('hidden');
+                    }
+                }
+            }, 25);
+        }
+
+        function answerJumpQuestion(choice) {
+            const fb = document.getElementById('jump-feedback');
+            fb.classList.remove('hidden');
+            if (choice === 3) {
+                fb.className = 'rounded-xl p-4 border-2 bg-emerald-50 border-emerald-400 text-slate-900';
+                fb.innerHTML = `
+                    <p class="text-lg font-extrabold text-emerald-950">
+                        ✅ Correct! <span class="font-mono-code bg-white px-2 py-0.5 rounded">2.00</span> has <b>3 s.f.</b> (trailing zeros after a decimal point count!), and <span class="font-mono-code bg-white px-2 py-0.5 rounded">2.01</span> also has <b>3 s.f.</b>!
+                    </p>
+                `;
+            } else {
+                fb.className = 'rounded-xl p-4 border-2 bg-red-50 border-red-300 text-slate-900';
+                fb.innerHTML = `
+                    <p class="text-lg font-extrabold text-red-900">
+                        🤔 Not 1 s.f.! Both trailing zeros in <span class="font-mono-code bg-white px-2 py-0.5 rounded">.00</span> after the decimal point count! Try <b>3 s.f.</b>
+                    </p>
+                `;
+            }
+        }
+
+        function resetJumpPage() {
+            if (hinataJumpInterval) clearInterval(hinataJumpInterval);
+            if (kageyamaJumpInterval) clearInterval(kageyamaJumpInterval);
+            hinataJumpInterval = null;
+            kageyamaJumpInterval = null;
+            hinataDone = false;
+            kageyamaDone = false;
+
+            document.getElementById('hinata-jumper').style.bottom = '8px';
+            document.getElementById('kageyama-jumper').style.bottom = '8px';
+            document.getElementById('hinata-height-display').innerHTML = `--`;
+            document.getElementById('kageyama-height-display').innerHTML = `--`;
+            document.getElementById('hinata-ruler-line').classList.add('hidden');
+            document.getElementById('kageyama-ruler-line').classList.add('hidden');
+            document.getElementById('hinata-sf-tag').classList.add('hidden');
+            document.getElementById('kageyama-winner-tag').classList.add('hidden');
+            document.getElementById('jump-question-box').classList.add('hidden');
+            document.getElementById('jump-feedback').classList.add('hidden');
+
+            const hBtn = document.getElementById('hinata-jump-btn');
+            const kBtn = document.getElementById('kageyama-jump-btn');
+            hBtn.disabled = false;
+            kBtn.disabled = false;
+            hBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            kBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            document.getElementById('hinata-btn-text').textContent = 'Hinata Jump';
+            document.getElementById('kageyama-btn-text').textContent = 'Kageyama Jump';
+        }
+    </script>
+</body>
+</html>
